@@ -23,7 +23,6 @@
 #include <android-base/thread_annotations.h>
 #include "com/android/internal/net/BnOemNetd.h"
 #include "com/android/internal/net/IOemNetdUnsolicitedEventListener.h"
-
 namespace com {
 namespace android {
 namespace internal {
@@ -41,6 +40,9 @@ class OemNetdListener : public BnOemNetd {
     ::android::binder::Status isAlive(bool* alive) override;
     ::android::binder::Status registerOemUnsolicitedEventListener(
             const ::android::sp<IOemNetdUnsolicitedEventListener>& listener) override;
+    ::android::binder::Status setupAdblockChains(bool ipv4, bool ipv6, bool quic,
+                                                 int32_t* _aidl_return) override;
+    ::android::binder::Status teardownAdblockChains() override;
 
   private:
     std::mutex mOemUnsolicitedMutex;

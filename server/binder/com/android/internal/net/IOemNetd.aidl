@@ -31,4 +31,17 @@ interface IOemNetd {
     * @param listener oem unsolicited event listener to register
     */
     void registerOemUnsolicitedEventListener(IOemNetdUnsolicitedEventListener listener);
+
+   /**
+    * Installs or refreshes the ad-blocking filter chain.
+    *
+    * @return a mask of AdblockController protocol bits that are being filtered,
+    *         or a negative value on failure
+    */
+    int setupAdblockChains(boolean ipv4, boolean ipv6, boolean quic);
+
+   /**
+    * Removes the ad-blocking filter chain and its jump.
+    */
+    void teardownAdblockChains();
 }

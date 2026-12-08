@@ -18,6 +18,11 @@
 
 #include "OemNetdListener.h"
 
+#include <mutex>
+
+#include "AdblockController.h"
+#include "NetdConstants.h"
+
 namespace com {
 namespace android {
 namespace internal {
@@ -39,6 +44,21 @@ namespace net {
         const ::android::sp<IOemNetdUnsolicitedEventListener>& listener) {
     registerOemUnsolicitedEventListenerInternal(listener);
     listener->onRegistered();
+    return ::android::binder::Status::ok();
+}
+
+::android::binder::Status OemNetdListener::setupAdblockChains(bool ipv4, bool ipv6, bool quic,
+                                                             int32_t* _aidl_return) {
+    // Serialise with every other iptables user in netd rather than letting the
+    // daemon take the xtables lock itself.
+    std::lock_guard<std::mutex> lock(::android::net::gBigNetdLock);
+    *_aidl_return = ::android::net::AdblockController::Setup(ipv4, ipv6, quic);
+    return ::android::binder::Status::ok();
+}
+
+::android::binder::Status OemNetdListener::teardownAdblockChains() {
+    std::lock_guard<std::mutex> lock(::android::net::gBigNetdLock);
+    ::android::net::AdblockController::Teardown();
     return ::android::binder::Status::ok();
 }
 

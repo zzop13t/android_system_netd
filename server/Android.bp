@@ -47,6 +47,7 @@ cc_library_static {
         "system/netd/server/binder",
     ],
     srcs: [
+        "AdblockController.cpp",
         "BandwidthController.cpp",
         "Controllers.cpp",
         "NetdConstants.cpp",
